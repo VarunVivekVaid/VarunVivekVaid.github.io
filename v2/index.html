@@ -1182,7 +1182,7 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), fogMat({ tr
     'float wf = smoothstep(9.0, 1.5, px), wq = mix(n2(p * 0.0045 + time * 0.01), rip, wf); vec3 water = vec3(0.0, 0.016, 0.026) + vec3(0.0, 0.040, 0.046) * smoothstep(0.52, 0.53, wq) + vec3(0.0, 0.11, 0.11) * smoothstep(0.645, 0.655, wq) * (0.3 + 0.7 * wf) + vec3(0.40, 0.85, 0.85) * smoothstep(0.715, 0.725, rip) * wf * 0.5;',
     'dz = max(dz, max(step(2040.0, abs(p.x)), step(2040.0, abs(p.y)))); col = mix(col, water, dz); a = mix(a, 0.58, dz);',
     'a = mix(a, 1.0, smoothstep(190.0, 290.0, cameraPosition.y)); gl_FragColor = vec4(col, a);', '#include <fog_fragment>', '}'].join('\n') }));
-ground.rotation.x = -Math.PI / 2; ground.renderOrder = 2; scene.add(ground);
+ground.rotation.x = -Math.PI / 2; ground.renderOrder = 2; ground.onBeforeRender = function () { ground.material.depthWrite = camera.position.y > 1; }; scene.add(ground);
 
 // ---------- traffic ----------
 const CARM = function (vtx) { return fogMat({ vertexShader: ['uniform float time; attribute vec4 aC; attribute vec3 aP; attribute vec4 aD; attribute vec3 aK; varying vec4 vC; flat varying vec4 vT; varying vec3 vNw; varying vec3 vWP; varying vec3 vWash;', ZW, '#include <fog_pars_vertex>', vtx, '#include <fog_vertex>', '}'].join('\n'), fragmentShader: KFRAG.replace('varying vec4 vT;', 'flat varying vec4 vT;'), uniforms: { seam: { value: 0 } } }); };
