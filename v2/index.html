@@ -69,10 +69,8 @@ canvas{display:block}
 @media (orientation:landscape){.tc #wh .tp{left:50%;right:auto;transform:translateX(-50%);top:.6rem;width:max-content;max-width:calc(100vw - 300px);text-align:center}.tc #sh .tp{left:50%;right:auto;transform:translateX(-50%);top:.6rem;width:max-content;max-width:calc(100vw - 300px)}.tc #sh .ht{left:50%;right:auto;transform:translateX(-50%);top:5rem;max-width:calc(100vw - 300px);text-align:center}.tc #touch{grid-template-columns:repeat(4,auto)}.tc #ws{display:none}.tc #yt{top:.6rem;right:auto;left:50%;transform:translateX(-50%)}}
 
 /* v2 lettering */
-#big{left:3.2vw;top:auto;bottom:17vh;transform:none;background:none;box-shadow:none;padding:0;font:400 clamp(3rem,11vw,10.5rem)/.92 Anton,Impact,sans-serif;letter-spacing:-.012em;text-transform:uppercase;color:#d9ff2e;background:linear-gradient(180deg,#fff34a 8%,#b8ff2c 62%,#38e07a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;filter:drop-shadow(3px 3px 0 #05030d) drop-shadow(-1px -1px 0 #05030d);transform-origin:0 100%;transition:opacity .12s;white-space:nowrap;max-width:94vw}
-#big.slam{animation:slam .34s steps(4,end)}
-@keyframes slam{0%{transform:scale(1.9) translateX(-6vw)}25%{transform:scale(1.35) translateX(2vw)}50%{transform:scale(.94)}75%{transform:scale(1.03)}100%{transform:none}}
-#zone{background:#d9ff2e;color:#05030d;border-left:0;font:400 1.05rem Anton,sans-serif;letter-spacing:.06em;padding:.28rem .7rem .34rem}
+#big{display:none!important}
+#zone{background:none;border:0;padding:0;left:1.4rem;top:1.15rem;color:#f2f6ea;font:600 .95rem Barlow Condensed,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 3px rgba(3,6,14,.95),0 0 8px rgba(3,6,14,.7);opacity:.62;transition:opacity .6s}#zone.new{opacity:1;transition-duration:.15s}
 #stat{color:#f4ffd0;text-shadow:2px 2px 0 #05030d;font-weight:700;letter-spacing:.08em}#stat b{font:400 3.1rem/.95 Anton,sans-serif;letter-spacing:0;color:#d9ff2e;text-shadow:3px 3px 0 #05030d}
 #prompt{border:0;background:#d9ff2e;color:#05030d;text-shadow:none;box-shadow:5px 5px 0 #05030d;font-weight:700;letter-spacing:.08em}
 #start{background:linear-gradient(90deg,rgba(3,9,16,.92) 0,rgba(3,9,16,.55) 55%,rgba(3,9,16,.15) 100%);align-items:flex-start;justify-content:flex-end;text-align:left;padding:0 3.2vw 4.5vh}
@@ -82,7 +80,7 @@ canvas{display:block}
 #start .keys{max-width:62rem;color:rgba(236,255,214,.78);letter-spacing:.05em;line-height:1.6;font-weight:600}
 #start .links{margin-top:.8rem}#start .links a{color:#d9ff2e;border-bottom:3px solid #ff3d9a;letter-spacing:.04em;font:400 1.15rem Anton,sans-serif}
 #hit{background:radial-gradient(ellipse at center,transparent 45%,rgba(255,40,60,.6) 100%)}
-.tc #big{font-size:3.4rem;bottom:26vh;left:max(3.2vw,env(safe-area-inset-left))!important;top:auto!important;transform:none!important}.tc #start h1{font-size:24vw}.tc #start .by{font-size:1.2rem}.tc #go{font-size:1.2rem;margin:.6rem 0}.tc #stat b{font-size:2rem}
+.tc #start h1{font-size:24vw}.tc #start .by{font-size:1.2rem}.tc #go{font-size:1.2rem;margin:.6rem 0}.tc #stat b{font-size:2rem}
 </style>
 </head>
 <body>
@@ -9284,8 +9282,8 @@ const V2 = (function () {
     if (!gh) return; const go = started && !SEA.on() && !INV.on() && ship.visible && keys.ShiftLeft && speed > 130; amt += ((go ? 1 : 0) - amt) * Math.min(1, dt * (go ? 5 : 3)); hist.unshift({ q: ship.quaternion.clone(), x: P.x, y: P.y, z: P.z, t: time }); while (hist.length > 70) hist.pop(); gh.visible = amt > 0.04; if (!gh.visible) return;
     const st = Math.floor(time * 12); side.copy(F); for (let i = 0; i < HN; i++) { const want = time - (i + 1) * 0.052; let h = hist[hist.length - 1]; for (const e of hist) if (e.t <= want) { h = e; break; } v.set(h.x - P.x, h.y - P.y, h.z - P.z); const al = v.dot(side); v.addScaledVector(side, -al); v.multiplyScalar(0.55).addScaledVector(side, -(i + 1) * 1.55 * amt); v.add(P); m4.compose(v, h.q, amt > 0.1 ? one : nil); gh.setMatrixAt(i, m4); gh.setColorAt(i, CY[(i + st) % CY.length]); } gh.instanceMatrix.needsUpdate = true; gh.instanceColor.needsUpdate = true; } };
 })();
-// title cards hit the screen instead of fading in
-(function () { const b = $('big'); let last = ''; new MutationObserver(function () { if (b.textContent === last) return; last = b.textContent; b.classList.remove('slam'); b.style.fontSize = ''; const room = innerWidth - (isTouch ? 40 : Math.min(290, innerWidth * 0.22)), w = b.scrollWidth; if (w > room) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * room / w + 'px'; void b.offsetWidth; b.classList.add('slam'); }).observe(b, { childList: true, characterData: true, subtree: true }); })();
+// place names: a quiet line in the corner that brightens for a moment when it changes
+(function () { const b = $('zone'); let last = '', tm = 0; new MutationObserver(function () { if (b.textContent === last) return; last = b.textContent; b.classList.add('new'); clearTimeout(tm); tm = setTimeout(function () { b.classList.remove('new'); }, 2600); }).observe(b, { childList: true, characterData: true, subtree: true }); })();
 // ---------- state ----------
 const P = new THREE.Vector3(0, 230, -1500), V = new THREE.Vector3(), F = new THREE.Vector3(), tA = new THREE.Vector3(), tB = new THREE.Vector3(), tC = new THREE.Vector3();
 let place = null, yaw = Math.PI, pitch = 0, roll = 0, speed = 60, started = false, shake = 0, zone = '', bigT = 0, yawRate = 0, lastYaw = Math.PI, current = null, time = 0;
